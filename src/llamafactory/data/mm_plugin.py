@@ -285,6 +285,7 @@ class MMPluginMixin:
             else:
                 container = av.open(video, "r")
                 video_stream = next(stream for stream in container.streams if stream.type == "video")
+                video_stream.thread_type = "NONE"
                 sample_indices = self._get_video_sample_indices(video_stream, **kwargs)
                 container.seek(0)
                 for frame_idx, frame in enumerate(container.decode(video_stream)):
@@ -295,6 +296,8 @@ class MMPluginMixin:
                     durations.append(len(frames) / kwargs.get("video_fps", 2.0))
                 else:
                     durations.append(float(video_stream.duration * video_stream.time_base))
+
+                container.close()
 
             frames = self._regularize_images(frames, **kwargs)["images"]
             results.append(frames)
@@ -1503,6 +1506,7 @@ class Qwen2VLPlugin(BasePlugin):
             else:
                 container = av.open(video, "r")
                 video_stream = next(stream for stream in container.streams if stream.type == "video")
+                video_stream.thread_type = "NONE"
                 sample_indices = self._get_video_sample_indices(video_stream, **kwargs)
                 container.seek(0)
                 for frame_idx, frame in enumerate(container.decode(video_stream)):
@@ -1515,6 +1519,8 @@ class Qwen2VLPlugin(BasePlugin):
                 else:
                     fps_per_video.append(len(sample_indices) / float(video_stream.duration * video_stream.time_base))
                     durations.append(float(video_stream.duration * video_stream.time_base))
+
+                container.close()
 
             if len(frames) % 2 != 0:
                 frames.append(frames[-1])

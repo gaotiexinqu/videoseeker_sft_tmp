@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# **/logs 中的 ** 是递归通配符，它会匹配项目根目录下任何位置名为 logs 的文件夹
+**/logs/
+
 # C extensions
 *.so
 
@@ -169,6 +172,7 @@ uv.lock
 .DS_Store
 
 # custom .gitignore
+data/
 hf_cache/
 ms_cache/
 om_cache/

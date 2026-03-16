@@ -1,0 +1,67 @@
+### model
+model_name_or_path: Qwen/Qwen3-VL-4B-Instruct
+image_max_pixels: 262144  # 512*512
+video_max_pixels: 262144  # 512*512，单帧最大像素
+video_fps: 2.0
+video_maxlen: 128
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: false
+freeze_language_model: false
+deepspeed: /mnt/tidal-alsh01/dataset/zeus/zhaoy/Thinking_V2P_Videos/LlamaFactory/examples/deepspeed/ds_z2_config.json
+
+### dataset
+dataset: longvt_sft_videor1_filtered
+# 添加下面这一行，指向你 dataset_info.json 所在的文件夹，default="data"
+dataset_dir: /mnt/tidal-alsh01/dataset/zeus/zhaoy/Thinking_V2P_Videos/LlamaFactory/data
+media_dir: /mnt/tidal-alsh01/dataset/zeus/zhaoy/Thinking_V2P_Videos/data/LongVT-Source/videor1
+template: qwen3_vl
+cutoff_len: 36864
+# max_samples: 1000000  # streaming模式下不可用
+overwrite_cache: false  # 利用缓存，只处理一次，cpu load数据resume
+preprocessing_num_workers: 32  # streaming模式下无效。8 ok!暂时就用这个吧。
+dataloader_num_workers: 4  # 设为0避免多进程并发解码视频导致 Resource temporarily unavailable
+tokenized_path: /mnt/tidal-alsh01/dataset/zeus/zhaoy/Thinking_V2P_Videos/LlamaFactory/cache/videor1_tokenized_data
+
+### output
+output_dir: /mnt/tidal-alsh01/dataset/zeus/zhaoy/Thinking_V2P_Videos/models/Qwen3-VL-4B-Instruct_longvt_sft_videor1_non-streaming
+logging_steps: 1
+save_steps: 50000
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: wandb  # choices: [none, wandb, tensorboard, swanlab, mlflow]
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 2
+learning_rate: 1.0e-5
+num_train_epochs: 1.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+accelerator_config:
+  dispatch_batches: false
+resume_from_checkpoint: null
+
+### eval
+# val_size: 0.1
+# per_device_eval_batch_size: 1
+# eval_strategy: steps
+# eval_steps: 500
+
+
+
+
+
+
+# tokenized_path参数:
+# 第一次运行：如果 tokenized_path 不存在，会先做 tokenizer/preprocess，然后把结果 save_to_disk 到这个目录。
+# 后续运行：如果这个目录存在，会直接 load_from_disk，跳过再次 tokenizer。
+# 如果你改了 template / cutoff_len / 数据集内容，建议换一个新的 tokenized_path（或删掉旧目录重建），避免不一致。
